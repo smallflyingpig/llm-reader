@@ -1,7 +1,7 @@
 // Cache only this application's resources. Requests for private content return ciphertext.
 const localBuild = false;
 const app = "llm-reader-",
-  version = app + "static-ee0451a81747",
+  version = app + "static-daa79c28d8a1",
   library = app + "library-v1";
 const scope = self.registration.scope;
 self.addEventListener("install", (event) =>
@@ -40,7 +40,7 @@ self.addEventListener("message", (e) => {
   e.waitUntil(
     (async () => {
       const c = await caches.open(version);
-      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-CoXc-v8p.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-C5MEC7TT.js","assets/research-BoHvZtp3.js"])
+      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-DVM-WOYA.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-JxcDWbgR.css","assets/reader-Y4tLC4rR.js","assets/research-C3flZnHa.js"])
         if (!(await c.match(chunk, { ignoreVary: localBuild })))
           await c.add(chunk);
     })().catch(() => {}),
@@ -55,6 +55,8 @@ self.addEventListener("fetch", (event) => {
     localBuild &&
     (path === "library-v2.json" ||
       path === "figure-sizes.json" ||
+      path === "paper-layout-v1.json" ||
+      path.startsWith("paper-pages/") ||
       path.startsWith("posts/") ||
       path.startsWith("search-"));
   if (path.startsWith("media/")) return;
@@ -69,7 +71,8 @@ self.addEventListener("fetch", (event) => {
       const old = await c.match(cacheKey, { ignoreVary: localBuild });
       if (
         old &&
-        (path.startsWith("assets/") || path.startsWith("vault/media/"))
+        (path.startsWith("assets/") || path.startsWith("vault/media/") ||
+         path.startsWith("vault/paper-pages/") || (localBuild && path.startsWith("paper-pages/")))
       )
         return old;
       try {
