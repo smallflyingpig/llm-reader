@@ -1,9 +1,10 @@
 // Cache only this application's resources. Requests for private content return ciphertext.
 const localBuild = false;
 const app = "llm-reader-",
-  version = app + "static-daa79c28d8a1",
+  version = app + "static-916f85c33dbb",
   library = app + "library-v1";
 const scope = self.registration.scope;
+const deferred = ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-D0RH03tq.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-C4fLxsjg.js","assets/reader-JxcDWbgR.css","assets/research-DSEtt0t0.js"];
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -28,9 +29,20 @@ self.addEventListener("install", (event) =>
 self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys())
-        if (name.startsWith(app + "static-") && name !== version)
-          await caches.delete(name);
+      const next = await caches.open(version);
+      for (const name of await caches.keys()) {
+        if (!name.startsWith(app + "static-") || name === version) continue;
+        // The page may have fetched this build's hashed reader bundles through
+        // the old worker during the update. Preserve only exact asset matches.
+        const prior = await caches.open(name);
+        for (const chunk of deferred) {
+          try {
+            const r = await prior.match(chunk, { ignoreVary: localBuild });
+            if (r?.ok) await next.put(chunk, r);
+          } catch {}
+        }
+        await caches.delete(name);
+      }
       await self.clients.claim();
     })(),
   ),
@@ -40,9 +52,12 @@ self.addEventListener("message", (e) => {
   e.waitUntil(
     (async () => {
       const c = await caches.open(version);
-      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-DVM-WOYA.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-JxcDWbgR.css","assets/reader-Y4tLC4rR.js","assets/research-C3flZnHa.js"])
-        if (!(await c.match(chunk, { ignoreVary: localBuild })))
-          await c.add(chunk);
+      for (const chunk of deferred) {
+        try {
+          if (!(await c.match(chunk, { ignoreVary: localBuild })))
+            await c.add(chunk);
+        } catch {}
+      }
     })().catch(() => {}),
   );
 });
