@@ -1,0 +1,77 @@
+// Cache only this application's resources. Requests for private content return ciphertext.
+const app = "llm-reader-",
+  version = app + "static-74a4804fdcc4",
+  library = app + "library-v1";
+const scope = self.registration.scope;
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    (async () => {
+      const c = await caches.open(version);
+      const r = await fetch("./", { cache: "reload" });
+      if (!r.ok) throw Error("Offline shell unavailable");
+      const html = await r.clone().text();
+      await c.put("./", r);
+      const initial = [
+        "mark.svg",
+        "app.webmanifest",
+        ...Array.from(
+          html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g),
+          (m) => m[1],
+        ),
+      ];
+      await c.addAll(initial);
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      for (const name of await caches.keys())
+        if (name.startsWith(app + "static-") && name !== version)
+          await caches.delete(name);
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("message", (e) => {
+  if (e.data !== "reader-ready") return;
+  e.waitUntil(
+    (async () => {
+      const c = await caches.open(version);
+      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-Bao30XZ0.js"])
+        if (!(await c.match(chunk))) await c.add(chunk);
+    })().catch(() => {}),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET" || !req.url.startsWith(scope)) return;
+  const path = req.url.slice(scope.length).split(/[?#]/)[0];
+  const encrypted = path.startsWith("vault/");
+  if (path.startsWith("media/")) return;
+  const shell = path === "" || path === "index.html";
+  event.respondWith(
+    (async () => {
+      const c = await caches.open(encrypted ? library : version);
+      const cacheKey = shell ? scope : req;
+      const old = await c.match(cacheKey);
+      if (
+        old &&
+        (path.startsWith("assets/") || path.startsWith("vault/media/"))
+      )
+        return old;
+      try {
+        const r = await fetch(req);
+        if (r.ok && r.status === 200) {
+          try {
+            await c.put(cacheKey, r.clone());
+          } catch {}
+        }
+        return r.status >= 500 && old ? old : r;
+      } catch {
+        return old || Response.error();
+      }
+    })(),
+  );
+});
