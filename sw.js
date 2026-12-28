@@ -1,7 +1,7 @@
 // Cache only this application's resources. Requests for private content return ciphertext.
 const localBuild = false;
 const app = "llm-reader-",
-  version = app + "static-e4a5e66d5031",
+  version = app + "static-cf828d6916f6",
   library = app + "library-v1";
 const scope = self.registration.scope;
 self.addEventListener("install", (event) =>
@@ -40,7 +40,7 @@ self.addEventListener("message", (e) => {
   e.waitUntil(
     (async () => {
       const c = await caches.open(version);
-      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-DkVF1FMJ.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-XzMzJFXa.js","assets/research-B84x3Io-.js"])
+      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-CClSz92c.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-Dw7SlI2L.js","assets/research-B3kqGysg.js"])
         if (!(await c.match(chunk, { ignoreVary: localBuild })))
           await c.add(chunk);
     })().catch(() => {}),
