@@ -1,6 +1,7 @@
 // Cache only this application's resources. Requests for private content return ciphertext.
+const localBuild = false;
 const app = "llm-reader-",
-  version = app + "static-74a4804fdcc4",
+  version = app + "static-462e166fbf47",
   library = app + "library-v1";
 const scope = self.registration.scope;
 self.addEventListener("install", (event) =>
@@ -39,8 +40,9 @@ self.addEventListener("message", (e) => {
   e.waitUntil(
     (async () => {
       const c = await caches.open(version);
-      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-Bao30XZ0.js"])
-        if (!(await c.match(chunk))) await c.add(chunk);
+      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-ChSgJfB9.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-BqLs-HPr.js","assets/research-Bmmnj8ya.js"])
+        if (!(await c.match(chunk, { ignoreVary: localBuild })))
+          await c.add(chunk);
     })().catch(() => {}),
   );
 });
@@ -49,13 +51,21 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET" || !req.url.startsWith(scope)) return;
   const path = req.url.slice(scope.length).split(/[?#]/)[0];
   const encrypted = path.startsWith("vault/");
+  const localData =
+    localBuild &&
+    (path === "library-v2.json" ||
+      path.startsWith("posts/") ||
+      path.startsWith("search-"));
   if (path.startsWith("media/")) return;
   const shell = path === "" || path === "index.html";
   event.respondWith(
     (async () => {
-      const c = await caches.open(encrypted ? library : version);
+      const c = await caches.open(
+        encrypted ? library : localData ? app + "local-v2" : version,
+      );
       const cacheKey = shell ? scope : req;
-      const old = await c.match(cacheKey);
+      // Local Vite varies responses by Origin. The content is immutable for each asset URL.
+      const old = await c.match(cacheKey, { ignoreVary: localBuild });
       if (
         old &&
         (path.startsWith("assets/") || path.startsWith("vault/media/"))
