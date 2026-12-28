@@ -1,7 +1,7 @@
 // Cache only this application's resources. Requests for private content return ciphertext.
 const localBuild = false;
 const app = "llm-reader-",
-  version = app + "static-cf828d6916f6",
+  version = app + "static-ee0451a81747",
   library = app + "library-v1";
 const scope = self.registration.scope;
 self.addEventListener("install", (event) =>
@@ -40,7 +40,7 @@ self.addEventListener("message", (e) => {
   e.waitUntil(
     (async () => {
       const c = await caches.open(version);
-      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-CClSz92c.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-Dw7SlI2L.js","assets/research-B3kqGysg.js"])
+      for (const chunk of ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-CoXc-v8p.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-C5MEC7TT.js","assets/research-BoHvZtp3.js"])
         if (!(await c.match(chunk, { ignoreVary: localBuild })))
           await c.add(chunk);
     })().catch(() => {}),
@@ -54,6 +54,7 @@ self.addEventListener("fetch", (event) => {
   const localData =
     localBuild &&
     (path === "library-v2.json" ||
+      path === "figure-sizes.json" ||
       path.startsWith("posts/") ||
       path.startsWith("search-"));
   if (path.startsWith("media/")) return;
