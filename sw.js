@@ -1,10 +1,10 @@
 // Cache only this application's resources. Requests for private content return ciphertext.
 const localBuild = false;
 const app = "llm-reader-",
-  version = app + "static-6583e066185b",
+  version = app + "static-23884b86883d",
   library = app + "library-v1";
 const scope = self.registration.scope;
-const deferred = ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-DUWvhYCc.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-CVEtp2RJ.js","assets/reader-CW0CBiFk.css","assets/research-Dup412z6.js"];
+const deferred = ["assets/code-BfC0goYb.css","assets/code-DeWcgXNG.js","assets/evidence-DpSD1Mcl.js","assets/math-BCjccwC7.js","assets/math-Br55IP09.css","assets/reader-Bs_IQjX9.js","assets/reader-CW0CBiFk.css","assets/research-CQ0foVD-.js"];
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
